@@ -3,12 +3,7 @@ class CreditCard extends PaymentMode implements Refundable{
     CreditCard(int amount, String paymentID){
         super(amount, paymentID);
         this.transactionFee = amount*(2.0/100); 
-    }
-
-
-    @Override
-    public String toString(){
-        return (amount + transactionFee) + "Transferred sucessfully. Transaction Fee : " + transactionFee;
+        this.name = "Credit Card";
     }
 
     public String requestRefund(){

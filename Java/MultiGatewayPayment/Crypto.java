@@ -2,6 +2,8 @@ class Crypto extends PaymentMode{
 
     Crypto(int amount, String paymentID){
         super(amount, paymentID);
+        this.name = "Crypto";
+        transactionFee = 150;
     }
 
     @Override

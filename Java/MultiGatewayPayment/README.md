@@ -1,8 +1,4 @@
-INCOMPLETE FEATURES: add TRANSACTION ID and PAYMENT MODE to output 
-
-
 LEARNINGS: checking if object is interface type(instanceof) and type-casting objects
-
 
 
 for (PaymentMode mode : paymentmodes){

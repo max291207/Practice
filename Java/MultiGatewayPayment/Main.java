@@ -19,7 +19,7 @@ public class Main{
                 System.out.println(refundableMode.requestRefund());
             }
             else{
-                System.out.println("Cannot refund with this mode of transaction.");
+                System.out.println("Cannot refund with " + mode.name + " transactions.");
             }
         }
     }

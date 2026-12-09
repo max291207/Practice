@@ -2,6 +2,8 @@ class UPI extends PaymentMode implements Refundable{
 
     UPI(int amount, String paymentID){
         super(amount, paymentID);
+        this.name = "UPI";
+        this.transactionFee = 0;
     }
     @Override
     public String toString(){
