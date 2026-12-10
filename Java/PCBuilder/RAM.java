@@ -1,6 +1,6 @@
 class RAM{
     private int size;
-    private String generation = "Uninitialised";
+    String generation = "Uninitialised";
 
     RAM(int size, String generation){
         this.size = size;
@@ -9,8 +9,8 @@ class RAM{
         }
     }
     
-    void getSize(){
-        System.out.println(this.size+"GB");
+    int getSize(){
+        return size;
     }
     
     void setSize(int size){
