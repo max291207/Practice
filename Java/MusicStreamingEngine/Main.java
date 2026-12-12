@@ -17,7 +17,7 @@ public class Main{
         playlist1.addSong(album1, "Song 1", artists[0]);
         playlist1.addSong(album1, "Song 2", artists[1]);
         playlist1.addSong(album1, "Song 3", artists[2]);
-        playlist1.displayPlaylist();
+        playlist1.displayPlaylist();    
         playlist1.totalDuration();
     }
 }

@@ -1,0 +1,4 @@
+
+catfood,420.0
+pizza,500.0
+ice cream,40.0
