@@ -1,7 +1,10 @@
 import java.util.ArrayList;
 import java.util.Scanner;
 
-public class Main {
+// Better way to do exists. using ArrayList to store character board.
+// Using arrayList(index, guess) to update '_' to the guess.
+
+public class Main {    
     public static void main(String[] args){
 
         Scanner scanner = new Scanner(System.in);
