@@ -17,7 +17,7 @@ public class quizGame{
         for(int i = 0; i < questions.length; i++){
             System.out.println((i+1) + ") " +questions[i]);
             for(int j = 0; j < 3; j++){
-                System.out.println((j+1)+". "+AllOptions[i][j]);
+                System.out.println((j+1)+ " " +AllOptions[i][j]);
             }
             System.out.print("Enter your answer: ");
             String answer = scanner.nextLine();

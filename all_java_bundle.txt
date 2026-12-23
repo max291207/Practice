@@ -1,0 +1,1243 @@
+﻿--- FILE: C:\My stuff\Code\practice\java\CompanyPayrollSystem\Developer.java ---
+public class Developer extends employee{
+    int overtime = 0;
+
+    Developer(String name, int baseSalary, int overtime){
+        super(name, baseSalary);
+        this.overtime = overtime;
+    }
+    @Override 
+    public int calculatePayout(){
+        return this.baseSalary + this.overtime*15;
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\CompanyPayrollSystem\employee.java ---
+public class employee{
+
+    String name;
+    int baseSalary;
+
+    employee(String name, int baseSalary){
+        this.name = name;
+        this.baseSalary = baseSalary;
+    }
+    public int calculatePayout(){
+        return this.baseSalary;
+    }
+    @Override 
+    public String toString() {
+        return name + " : " + calculatePayout();
+    }
+    public void displayPayout(){
+        System.out.println(this);
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\CompanyPayrollSystem\main.java ---
+public class main{
+    public static void main(String[] args){
+
+        manager manager1 = new manager("David", 15000, 10000);
+        manager manager2 = new manager("Drake", 15000);
+        Developer dev1 = new Developer("Alex", 125000, 144);
+        Developer dev2 = new Developer("Dan", 100000, 160);
+
+        manager1.displayPayout();
+        manager2.displayPayout();
+        dev1.displayPayout();
+        dev2.displayPayout();
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\CompanyPayrollSystem\manager.java ---
+public class manager extends employee{
+
+    int performanceBonus = 0;
+
+    manager(String name, int baseSalary, int performanceBonus){
+        super(name, baseSalary);
+        this.performanceBonus = performanceBonus;
+    }
+    manager(String name, int baseSalary){
+        super(name, baseSalary);
+    }
+    @Override 
+    public int calculatePayout(){
+        return this.baseSalary + this.performanceBonus;
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\ExpenseTracker\Main.java ---
+import java.util.InputMismatchException;
+import java.util.Scanner;
+import java.io.FileWriter;
+import java.io.BufferedReader;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
+
+public class Main {
+    public static void main(String[] args){
+        Scanner scanner = new Scanner(System.in);
+        int choice;
+        boolean exit = false;
+        String filePath = "ExpenseFile.txt";
+
+        while(!exit){
+            System.out.print("""
+                Expense Tracker
+                1. Add Expense
+                2. View Expense
+                3. Exit
+            """);
+            try {
+                System.out.print("Enter your choice: ");
+                choice = scanner.nextInt();
+                scanner.nextLine();
+            } catch (InputMismatchException e) {
+                System.out.println("Invalid input. Enter Integer.");
+                continue;
+            }
+            
+            switch (choice) {
+                case 1 -> {
+                    try(FileWriter writer = new FileWriter(filePath, true)){
+
+                        System.out.print("Enter Expense Name: ");
+                        String ExpenseName = scanner.nextLine();
+
+                        System.out.println("Enter Expenditure: ");
+                        double Expenditure = scanner.nextDouble();
+                        scanner.nextLine();
+
+                        String lineContent = ExpenseName + "," + Double.toString(Expenditure).trim();
+                        writer.write(lineContent + "\n");
+                        System.out.println("Content saved.");
+
+                    } catch(FileNotFoundException e){
+                        System.out.println("File Not Found");
+
+                    } catch (IOException e) {
+                        System.out.println("Something went wrong");
+                    } 
+                }
+                case 2 -> {
+                    try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+                        String lineContent ;
+                        reader.mark(10000);
+
+                        while ((lineContent = reader.readLine()) != null){
+                            if(lineContent.trim().isEmpty()){
+                                continue;
+                            }
+                            String name = lineContent.substring(0, lineContent.indexOf(",")).trim();
+                            String expenditure = lineContent.substring(lineContent.indexOf(",")+1).trim();
+                            System.out.println(name + " = " + expenditure);
+                        }
+                        System.out.println("Total Expense : " + ExpenseTotal(reader));
+
+                    } catch(FileNotFoundException e){
+                        System.out.println("File Not Found");
+
+                    } catch (IOException e) {
+                        System.out.println("Something went wrong");
+                    } 
+                }
+                case 3 -> {
+                    System.out.println("Exiting...");
+                    exit = true;
+                }
+                default -> System.out.println("Invalid Choice");
+            }
+
+        }
+        scanner.close(); 
+    }
+
+    public static double ExpenseTotal(BufferedReader reader){
+        String lineContent;
+        try {
+            double total = 0;
+            reader.reset();
+            while((lineContent = reader.readLine()) != null) {
+                if(lineContent.trim().isEmpty()){
+                    continue;
+                }
+                String cost = lineContent.substring(lineContent.indexOf(",") + 1).trim();
+                total += Double.parseDouble(cost);
+            }
+            return total;
+
+        } catch (IOException e) {
+            System.out.println("Something went wrong. Defaulting Expense to -1.");
+            return -1;
+        }
+    }
+}
+
+--- FILE: C:\My stuff\Code\practice\java\ExpenseTracker\tempCodeRunnerFile.java ---
+ExpenseTracker\\ExpenseFile.txt
+--- FILE: C:\My stuff\Code\practice\java\Hangman\Main.java ---
+import java.util.ArrayList;
+import java.util.Scanner;
+
+// Better way to do exists. using ArrayList to store character board.
+// Using arrayList(index, guess) to update '_' to the guess.
+
+public class Main {    
+    public static void main(String[] args){
+
+        Scanner scanner = new Scanner(System.in);
+        String word = "aphrodasaic";
+        int tries = 6;
+        char guess = '\0';
+        ArrayList<Character> correctLetters= new ArrayList<>();
+
+        while(tries>0){
+            
+            for(int i=0; i<word.length(); i++){
+                if(word.charAt(i) == guess || correctLetters.contains(word.charAt(i))){
+                    System.out.printf("%c ", word.charAt(i));
+                    if(!correctLetters.contains(word.charAt(i))){
+                        correctLetters.add(guess);
+                    }
+                }
+                else{ 
+                    System.out.print("_ ");
+                }
+            }
+            System.out.println("\n");
+            drawMan(6-tries);
+            System.out.println();
+
+            System.out.print("Guess a letter/word: ");
+            String Guess = scanner.nextLine();
+            if(Guess.toLowerCase().equals(word)){
+                System.out.println("That is Correct. The Word is " + word);
+                break;
+            }
+            else if(Guess.length()>1){
+                System.out.println("Word was wrong. ");
+                tries--;
+                drawMan(6-tries);
+                continue;
+            }
+            guess = Guess.toLowerCase().charAt(0);
+            if(correctLetters.contains(guess)){
+                System.out.println("You already guessed it.");
+                continue;
+            }
+
+            if (word.indexOf(guess) != -1){
+                System.out.println("You guessed right. ");
+                continue;
+            }
+            else{
+                System.out.println("You guessed wrong. ");
+                tries--;
+                if(tries==0){
+                    System.out.println("you lost. The word was " + word);
+                    drawMan(6);
+                }
+            }
+        }
+    }
+    public static void drawMan(int i){
+        switch(i){
+            case 1 -> System.out.println(" o");
+            case 2 -> System.out.println(" o \n |");
+            case 3 -> System.out.println(" o\n/|");
+            case 4 -> System.out.println(" o\n/|\\");
+            case 5 -> System.out.println(" o\n/|\\\n/");
+            case 6 -> System.out.println(" o\n/|\\\n/ \\");
+        }
+    }
+}
+
+
+
+--- FILE: C:\My stuff\Code\practice\java\Hangman\MainRevised.java ---
+import java.io.BufferedReader;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Random;
+import java.util.Scanner;
+import java.io.FileReader;
+
+public class MainRevised {
+    public static void main(String[] args) {
+
+        String filePath = "WordsFile";
+        ArrayList<String> wordList = new ArrayList<>();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+            for (int i=0; i<100; i++){
+                wordList.add(reader.readLine());
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("File not found.");
+        } catch (IOException e){
+            System.out.println("something went wrong.");
+        } 
+
+        Random random = new Random();
+        String word = wordList.get(random.nextInt(0, 100));
+
+        Scanner scanner = new Scanner(System.in);
+        ArrayList<Character> wordState = new ArrayList<>();
+        int wrongGuesses = 0;
+
+        for (int i = 0; i < word.length(); i++) {
+            wordState.add('_');
+        }
+
+        System.out.println("************************");
+        System.out.println("Welcome to Java Hangman!");
+        System.out.println("************************");
+
+        while (wrongGuesses < 6) {
+
+            System.out.print(getHangmanArt(wrongGuesses));
+
+            System.out.print("Word: ");
+
+            for (char c : wordState) {
+                System.out.print(c + " ");
+            }
+            System.out.println();
+
+            System.out.print("Guess a letter: ");
+            char guess = scanner.next().toLowerCase().charAt(0);
+
+            if (word.indexOf(guess) >= 0) {
+                System.out.println("Correct guess!");
+
+                for (int i = 0; i < word.length(); i++) {
+                    if (word.charAt(i) == guess) {
+                        wordState.set(i, guess);
+                    }
+                }
+
+                if (!wordState.contains('_')) {
+                    System.out.print(getHangmanArt(wrongGuesses));
+                    System.out.println("YOU WIN!");
+                    System.out.println("The word was: " + word);
+                    break;
+                }
+            } else {
+                wrongGuesses++;
+                System.out.println("Wrong guess!");
+            }
+        }
+
+        if (wrongGuesses >= 6) {
+            System.out.print(getHangmanArt(wrongGuesses));
+            System.out.println("GAME OVER!");
+            System.out.println("The word was: " + word);
+        }
+
+        scanner.close();
+    }
+
+    static String getHangmanArt(int wrongGuesses) {
+
+        return switch (wrongGuesses) {
+            case 0 -> """
+                      
+                      
+                      
+                      """;
+            case 1 -> """
+                       o
+                      
+                      
+                      """;
+            case 2 -> """
+                       o
+                       |
+                      
+                      """;
+            case 3 -> """
+                       o
+                      /|
+                      
+                      """;
+            case 4 -> """
+                       o
+                      /|\\
+                      
+                      """;
+            case 5 -> """
+                       o
+                      /|\\
+                      /
+                      """;
+            case 6 -> """
+                       o
+                      /|\\
+                      / \\
+                      """;
+            default -> "";
+        };
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\LibBookTracker\Book.java ---
+public class Book{
+    String title;
+    String author;
+    boolean isAvailable;
+    static int numBooks; 
+
+    Book(String title, String author, boolean isAvailable){
+        this.title = title;
+        this.author = author;
+        this.isAvailable = isAvailable;
+        numBooks++;
+    }
+    Book(String title, boolean isAvailable){
+        this.title = title;
+        this.author = "Unknown";
+        this.isAvailable = isAvailable;
+        numBooks++;
+    }
+    
+}
+--- FILE: C:\My stuff\Code\practice\java\LibBookTracker\main.java ---
+import java.util.Scanner;
+
+public class main{
+    public static void main(String[] args){
+        Book book1 = new Book("The Kingdom of Fantasy", "Geronimo Stilton", true);
+        Book book2 = new Book("The Pheonix of Destiny", "Geronimo Stilton", false);
+        Book book3 = new Book("The Quest for Paradise", true);
+
+        Book[] books = {book1, book2, book3};
+        for(Book book : books){
+            System.out.printf("Title: %s | Author: %s | Available: %b\n", book.title, book.author, book.isAvailable);
+        }
+        System.out.println("total number of books: " + Book.numBooks);
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\MultiGatewayPayment\CreditCard.java ---
+class CreditCard extends PaymentMode implements Refundable{
+    double transactionFee;
+    CreditCard(int amount, String paymentID){
+        super(amount, paymentID);
+        this.transactionFee = amount*(2.0/100); 
+        this.name = "Credit Card";
+    }
+
+    public String requestRefund(){
+        return (amount + transactionFee - 50) + "Refunded Sucessfully. Deducted flat 50rs.";
+    }
+}
+
+--- FILE: C:\My stuff\Code\practice\java\MultiGatewayPayment\Crypto.java ---
+class Crypto extends PaymentMode{
+
+    Crypto(int amount, String paymentID){
+        super(amount, paymentID);
+        this.name = "Crypto";
+        transactionFee = 150;
+    }
+
+    @Override
+    public String toString(){
+        return (amount + 150) + "Transfered. Flat 150rs Transaction Fee.";
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\MultiGatewayPayment\Main.java ---
+public class Main{
+    public static void main(String[] args){
+
+        PaymentMode[] paymentmodes = { 
+            new CreditCard(500, "001"),
+            new UPI(1000, "002"),
+            new Crypto(1500, "003")    
+        };
+
+        for(PaymentMode mode : paymentmodes){
+            System.out.println(mode);
+        }
+        System.out.println();
+
+        for (PaymentMode mode : paymentmodes){
+            if(mode instanceof Refundable refundableMode){ 
+                //refundableMode is a object made of Refundable type with the same data as mode
+                //you can also do "Refundable refundableMode = (Refundable)mode"  instead of mentioning
+                System.out.println(refundableMode.requestRefund());
+            }
+            else{
+                System.out.println("Cannot refund with " + mode.name + " transactions.");
+            }
+        }
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\MultiGatewayPayment\PaymentMode.java ---
+abstract class PaymentMode{
+
+    int amount;
+    String paymentID;
+    String name;
+    double transactionFee;
+
+    PaymentMode(int amount, String paymentID){
+        this.amount = amount;
+        this.paymentID = paymentID;
+    }
+
+    @Override
+    public String toString(){
+        return "Transfered Rs." + (amount+transactionFee) +" through "+name+" Sucessfully." 
+        + "\nTransactionID: " +paymentID+ "\n";
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\MultiGatewayPayment\Refundable.java ---
+interface Refundable{
+    
+    String requestRefund();
+}
+--- FILE: C:\My stuff\Code\practice\java\MultiGatewayPayment\UPI.java ---
+class UPI extends PaymentMode implements Refundable{
+
+    UPI(int amount, String paymentID){
+        super(amount, paymentID);
+        this.name = "UPI";
+        this.transactionFee = 0;
+    }
+    @Override
+    public String toString(){
+        return amount + " Transferred. Rs. 0 Transaction Fee.";
+    }
+
+    public String requestRefund(){
+        return amount + "Refunded. 100% money Refunded.";
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\MusicStreamingEngine\Album.java ---
+import java.lang.classfile.AttributeMapper.AttributeStability;
+
+public class Album {
+    private String title;
+    private int releaseYear;
+    private Song[] songs;
+    private int[] trackNumbers;
+    private String[] songTitles;
+    private int[] songDurations;
+    private Artist[] artists;
+
+    Album(String title, int releaseYear, int[] trackNumbers, String[] songTitles,
+          int[] songDurations, Artist[] artists){
+
+        this.title = title;
+        this.releaseYear = releaseYear;
+        this.songs = new Song[trackNumbers.length];
+        for (int i=0; i<trackNumbers.length; i++){
+
+            this.songs[i] = new Song(trackNumbers[i], songTitles[i], songDurations[i], artists[i]);
+        }
+    }
+    public String getTitle() {
+        return title;
+    }
+    public int getReleaseYear() {
+        return releaseYear;
+    }
+    public Song[] getSongs() {
+        return songs;
+    }
+    public Song getSong(String title, Artist artist){
+        for(Song song : songs){
+            if (title.equals(song.getTitle()) && artist.equals(song.getArtist())){
+                return song;
+            }
+        }
+        System.out.println("Song not Found.");
+        return null;
+        
+    }
+}
+
+--- FILE: C:\My stuff\Code\practice\java\MusicStreamingEngine\Artist.java ---
+public class Artist {
+    
+    private String name;
+    private String artistID;
+    private boolean verified;
+
+    Artist(String name, String artistID, boolean verified){
+        this.name = name;
+        this.artistID = artistID;
+        this.verified = verified;
+    }
+
+    //getters
+    public String getArtistID() {
+        return artistID;
+    }
+    public String getName() {
+        return name;
+    }
+    public boolean getVerified(){
+        return verified;
+    }
+
+    //setters
+    public void setName(String name) {
+        this.name = name;
+    }
+    public void setVerified(boolean verified) {
+        this.verified = verified;
+    }
+}
+
+--- FILE: C:\My stuff\Code\practice\java\MusicStreamingEngine\Main.java ---
+public class Main{
+    public static void main(String[] args) {
+        
+        int[] trackNumbers = {1, 2, 3, 4, 5};
+        String[] songTitles = {"Song 1", "Song 2", "Song 3", "Song 4", "Song 5"};
+        int[] songDurations = {120, 150, 180, 210, 240};
+        Artist[] artists = {
+            new Artist("Artist 1", "A1", true),
+            new Artist("Artist 2", "A2", false),
+            new Artist("Artist 1", "A1", true),
+            new Artist("Artist 2", "A2", false),
+            new Artist("Artist 3", "A3", true)
+        };
+
+        Album album1 = new Album("Album 1", 2020, trackNumbers, songTitles, songDurations, artists);
+        Playlist playlist1 = new Playlist("Playlist 1");
+        playlist1.addSong(album1, "Song 1", artists[0]);
+        playlist1.addSong(album1, "Song 2", artists[1]);
+        playlist1.addSong(album1, "Song 3", artists[2]);
+        playlist1.displayPlaylist();    
+        playlist1.totalDuration();
+    }
+}
+
+--- FILE: C:\My stuff\Code\practice\java\MusicStreamingEngine\Playlist.java ---
+    public class Playlist {
+    
+    private String title;
+    private Song[] songs;
+    private int numOfSongs = 0;
+
+    Playlist(String title){
+        this.title = title;
+        this.songs = new Song[0];
+    }
+
+    public Song[] getSongs() {
+        return songs;
+    }
+    public String getTitle() {
+        return title;
+    }
+    public void setName(String title) {
+        this.title = title;
+    }
+
+    public void addSong(Album album, String title, Artist artist){
+        this.numOfSongs++;
+        Song prevSongs[] = this.songs;
+        this.songs = new Song[this.numOfSongs];
+        for (int i=0; i<prevSongs.length; i++){
+            this.songs[i] = prevSongs[i];
+        }
+        this.songs[this.numOfSongs - 1] = album.getSong(title, artist);
+    }
+    public void displayPlaylist(){
+        for (Song song : songs){
+            if(song != null && song.getArtist() != null){
+                System.out.println(song.getTitle() + " by " + song.getArtist().getName() + " - " + song.getDuration() + "s");
+            }
+        }
+    }
+
+    public void totalDuration(){
+        int totalDuration = 0;
+        for (Song song : songs){
+            if(song != null){
+                totalDuration += song.getDuration();
+            }
+        }
+        System.out.println("Total Duration: " + totalDuration + "s");
+    }
+}
+
+--- FILE: C:\My stuff\Code\practice\java\MusicStreamingEngine\Song.java ---
+public class Song {
+    private int trackNumber;
+    private String title;
+    private int duration;
+
+    //Aggregation
+    private Artist artist;
+
+    Song(int trackNumber, String title, int duration, Artist artist){
+        this.trackNumber = trackNumber;
+        this.title = title;
+        setDuration(duration);
+        this.artist = artist;
+    }
+
+    //getters
+    public int getTrackNumber() {
+        return trackNumber;
+    }
+    public String getTitle() {
+        return title;
+    }
+    public int getDuration() {
+        return duration;
+    }
+    public Artist getArtist() {
+        return artist;
+    }
+
+    //setters
+    public void setDuration(int duration) {
+        if (duration>=15 && duration<=1800){
+            this.duration = duration;
+        }
+        else{
+            System.out.println("Duration must be between 15 and 1800 seconds. defaulting to 15 seconds.");
+            this.duration = 15;
+        }
+    }
+}
+
+--- FILE: C:\My stuff\Code\practice\java\PCBuilder\Computer.java ---
+class Computer{
+    Processor processor;
+    RAM ram;
+
+    Computer(String cpuBrand, int cpuCores, int ramSize, String ramGen){
+        this.processor = new Processor(cpuBrand, cpuCores);
+        this.ram = new RAM(ramSize, ramGen);
+    }
+
+    void displaySpecs(){
+        System.out.println("Processor: " + processor.brand + processor.cores + " Core");
+        System.out.println("RAM: " + ram.generation + ram.getSize() + " GB");
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\PCBuilder\Gamer.java ---
+class Gamer{
+    Computer computer;
+    Gamer(Computer computer){
+        this.computer = computer;
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\PCBuilder\Main.java ---
+import java.util.Scanner;
+
+public class Main{
+    public static void main(String[] args){
+        Scanner scanner = new Scanner(System.in);
+
+        Computer computer = new Computer("Intel", 8, 16, "DDR5");
+        Gamer gamer = new Gamer(computer);
+
+        computer.displaySpecs();
+
+        computer.ram.setSize(100);
+        computer.displaySpecs();
+
+        gamer = null;
+        computer.displaySpecs();
+
+        computer = null; 
+        computer.displaySpecs(); //expecting exception
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\PCBuilder\Processor.java ---
+class Processor{
+    String brand;
+    int cores;
+
+    Processor(String brand, int cores){
+        this.brand = brand;
+        this.cores = cores;
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\PCBuilder\RAM.java ---
+class RAM{
+    private int size;
+    String generation = "Uninitialised";
+
+    RAM(int size, String generation){
+        this.size = size;
+        if("DDR4".equals(generation) || "DDR5".equals(generation)){
+            this.generation = generation;
+        }
+    }
+    
+    int getSize(){
+        return size;
+    }
+    
+    void setSize(int size){
+        if(size>=4){
+            this.size = size;
+        }
+        else{
+            System.out.println("Size cannot be smaller than 4GB.");
+        }
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\RideFareEngine\main.java ---
+public class main{
+    public static void main(String[] args){
+        
+        Sedan s1 = new Sedan("alice", 10, 50);
+        Sedan s2 = new Sedan("baron", 20, 50);
+        SUV u1 = new SUV("sarah", 10, 2);
+        SUV u2 = new SUV("micheal", 20, 5);
+
+        s1.displayFare(); 
+        System.out.println();
+        s2.displayFare();
+        System.out.println();
+        u1.displayFare();
+        System.out.println();
+        u2.displayFare();
+        System.out.println();
+    }
+    
+}
+--- FILE: C:\My stuff\Code\practice\java\RideFareEngine\Ride.java ---
+public class Ride{
+    int distance;
+    String name;
+
+    Ride(String name, int distance){
+        this.distance = distance;
+        this.name = name;
+    }
+
+    public double calculateFare(){
+        return 0;
+    }
+
+    public void displayFare(){
+        System.out.println("passenger: " + this.name + "\n" + "Fare price: " + this.calculateFare());
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\RideFareEngine\Sedan.java ---
+public class Sedan extends Ride{
+    int toll;
+
+    Sedan(String name, int distance, int toll){
+        super(name, distance);
+        this.toll = toll;
+    }
+    @Override 
+    public double calculateFare(){
+        return this.distance*15 + this.toll; 
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\RideFareEngine\SUV.java ---
+public class SUV extends Ride{
+    int passengerCount;
+
+    SUV(String name, int distance, int passengerCount){
+        super(name, distance);
+        this.passengerCount = passengerCount;
+    }
+    @Override 
+    public double calculateFare(){
+        return (this.distance*15)*1.5 + this.passengerCount*100;
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\ShoppingCart\Inventory.java ---
+class Inventory{
+    Item[] items;
+
+    Inventory(Item[] items){
+        this.items = items;
+    }
+    @Override
+    public String toString() {
+        for(Item item : items){
+            System.out.println(item.name + " - $" + item.price);
+        }
+        return "";
+    }
+
+}
+--- FILE: C:\My stuff\Code\practice\java\ShoppingCart\Item.java ---
+class Item {
+    String name;
+    double price;
+
+    Item(String name, double price){
+        this.name = name;
+        this.price = price;
+    }
+}
+
+--- FILE: C:\My stuff\Code\practice\java\ShoppingCart\Main.java ---
+import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        Inventory inventory = new Inventory(
+            new Item[] {
+                new Item("Apple", 10),
+                new Item("Banana", 20),
+                new Item("Orange", 15),
+                new Item("Soap", 5),
+                new Item("Shampoo", 8),
+                new Item("Toothpaste", 12),
+                new Item("Milk", 6)
+            }
+        );
+
+        ArrayList<Item> cart = new ArrayList<>();
+
+        boolean continueShoppping = true;
+        while(continueShoppping){
+
+            System.out.println("SHOPPING CART");
+            System.out.println("1. View Inventory");
+            System.out.println("2. Add Item To Cart");
+            System.out.println("3. Bill And Exit");
+            System.out.print("Enter your choice: ");
+            int choice = scanner.nextInt();
+            scanner.nextLine();
+            System.out.println();
+
+            switch(choice){
+                case 1 -> System.out.println(inventory);
+                case 2 -> {
+                    int continueAdding = 0;
+                    do{
+                        System.out.print("Enter the name of the item : ");
+                        String itemName = scanner.nextLine();
+                        Item item;
+                        if ((item = getItemByName(itemName, inventory, cart)) != null){
+                            cart.add(item);
+                            System.out.println(itemName + " added to Cart.");
+                        }
+                        else{
+                            break;
+                        }
+                    }while(true);
+                }
+
+                case 3 -> {
+                    for(int i=0; i<cart.size(); i++){
+                        System.out.println(cart.get(i).name + " - $" + cart.get(i).price);
+                    }
+                    System.out.println("Total Bill - $" + billTotal(cart));
+                    continueShoppping = false;
+                }
+                    
+                default -> System.out.println("Invalid input:");
+            }
+            System.out.println();
+        }
+    }
+    public static Item getItemByName(String name, Inventory inventory, ArrayList<Item> cart){
+        for(Item item : inventory.items){
+            if (name.equals(item.name)){
+                return item;
+            }
+        }
+        System.out.println("Item not found.");
+        return null;
+    }
+    public static double billTotal(ArrayList<Item> arrayList){
+        double total = 0;
+        for(int i=0; i<arrayList.size(); i++){
+            total += arrayList.get(i).price;
+        }
+        return total;
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\Single file programs\bankingProgram.java ---
+import java.util.Scanner;
+
+public class bankingProgram{
+    static double balance = 0;
+    public static void main(String[] args){
+        Scanner scanner = new Scanner(System.in);
+        boolean exit = false;
+        while(!exit){
+            System.out.print("""
+                ****************
+                1. Balance
+                2. Deposite
+                3. Withdraw
+                4. Exit
+                Enter Action Choice: """);
+            int bankingChoice = scanner.nextInt();
+            switch(bankingChoice){
+                case 1 -> System.out.printf("Balance: %.2f\n",balance);
+                case 2 -> {
+                    double amount = getPositiveInput("Enter deposit amount: ");
+                    deposite(amount);
+                }
+                case 3 -> {
+                    double amount = getPositiveInput("Enter withdrawal amount: ");
+                    if(amount<=balance){
+                        withdraw(amount);
+                    }
+                    else{
+                        System.out.printf("not enough balance...\nBalance: %f\n", balance);
+                    }
+                }
+                case 4 -> {System.out.println("Exiting Program..."); exit=true;}
+                default -> System.out.println("Invalid Input...");
+            }                    
+        }
+
+    }
+    static void deposite(double amount){
+        balance+=amount;
+        System.out.printf("""
+            %.2f deposited...
+            Balance: %.2f
+            ****************""", amount, balance);
+    }
+    static void withdraw(double amount){
+        balance-=amount;        
+        System.out.printf("""
+            %.2f Withdrawn...
+            Balance: %.2f
+            ****************""", amount, balance);
+    }
+    static double getPositiveInput(String str){
+        Scanner scanner = new Scanner(System.in);
+        boolean isRetry = false;
+        double input;
+        do{
+            if(isRetry){
+                System.out.println("Invalid Input... Enter positive value.");
+            }
+            System.out.print(str);
+            input = scanner.nextDouble();
+            isRetry = true;    
+        }while(input<0);
+        return input;
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\Single file programs\CompoundInterest.java ---
+import java.util.Scanner;
+public class CompoundInterest{
+    public static void main(String[] arg){
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("Enter principle amound|interest|number of years");
+        double principleAmount = scanner.nextDouble();
+        double interest = scanner.nextDouble();
+        double years = scanner.nextDouble();
+
+        double compoundInterest = principleAmount * Math.pow(1 + interest/100, years);
+        System.out.println(compoundInterest);
+        scanner.close();
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\Single file programs\quizGame.java ---
+import java.util.Scanner;
+public class quizGame{
+    public static void main(String[] args) throws InterruptedException {
+        String[] questions = {
+            "What is the fastest mob?", 
+            "What has the most health?",
+            "What is the best way to find diamonds?"
+        };
+        String[][] AllOptions = {
+            {"wolfs", "baby zombie", "phantom", "2"},
+            {"ender dragon", "wither", "warden", "3"},
+            {"underwater caving", "strip mining", "caving", "1"}
+        };
+        int points = 0;
+        Scanner scanner = new Scanner(System.in);
+
+        for(int i = 0; i < questions.length; i++){
+            System.out.println((i+1) + ") " +questions[i]);
+            for(int j = 0; j < 3; j++){
+                System.out.println((j+1)+". "+AllOptions[i][j]);
+            }
+            System.out.print("Enter your answer: ");
+            String answer = scanner.nextLine();
+            if(answer.equals(AllOptions[i][3])){
+                System.out.println("You are correct.");
+                points++;
+                Thread.sleep(1000);
+            }
+            else{
+                System.out.printf("Wrong. correct answer is %s\n", AllOptions[i][Integer.parseInt(AllOptions[i][3]) - 1]);
+                Thread.sleep(1250);
+            }
+            System.out.println();
+        }
+        System.out.printf("You scored %d out of 3\n", points);
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\Single file programs\SlotMachine.java ---
+import java.util.Scanner;
+import java.util.Random;
+
+public class SlotMachine{
+    public static void main(String[] args){
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+        int balance=100;
+        int bet;
+        boolean willBet = true;
+        while(willBet){
+            System.out.print("Bet?: ");
+            bet = scanner.nextInt();
+            if(bet>0 && bet<=balance){
+                balance -= bet;
+                int[] symbols = {random.nextInt(7), random.nextInt(7), random.nextInt(7)};
+                for(int symbol : symbols){
+                    System.out.printf("[%d] ",symbol);
+                }
+                System.out.println();
+                if(symbols[0]==symbols[1]){
+                    if(symbols[1]==symbols[2]){
+                        System.out.println("GRAND JACKPOT!!!");
+                        System.out.printf("You won $%d!\n", bet*5);
+                        balance+=bet*5;
+                    }
+                    else{
+                        System.out.println("JACKPOT!!!");
+                        System.out.printf("You won $%d!\n", bet*2);
+                        balance += bet*2;
+                    }
+                }
+                else{
+                    if(symbols[1]==symbols[2]){
+                        System.out.println("JACKPOT!!!");
+                        System.out.printf("You won $%d!\n", bet*2);  
+                        balance += bet*2; 
+                    }
+                    else{
+                        if(symbols[0]==symbols[2]){
+                            System.out.println("JACKPOT!!!");
+                            System.out.printf("You won $%d!\n", bet*2);
+                            balance += bet*2;   
+                        }
+                        else{
+                            System.err.println();
+                        }
+                    }
+                }
+            }
+            else if(bet>balance){
+                System.out.println("Not enough money.");
+            }
+            else{
+                System.out.println("Exiting SlotMachine...");
+                break;
+            }
+            System.out.printf("Balance: $%d\n", balance);
+        }
+
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\SmartHomeDeviceController\Connectable.java ---
+interface Connectable {
+
+    void connectToNetwork(String networkName);
+}
+
+--- FILE: C:\My stuff\Code\practice\java\SmartHomeDeviceController\Countdown.java ---
+import java.util.Timer;
+import java.util.TimerTask;
+
+public class Countdown {
+    public static void main(String[] args){
+        Timer timer = new Timer();
+        TimerTask task = new TimerTask(){
+            int i = 10;
+            @Override
+            public void run(){
+                if(i==0){
+                    System.out.println("Time Out.");
+                    timer.cancel();
+                }
+                else{
+                    System.out.println(i);
+                    i--;
+                }
+            }
+        };
+        timer.scheduleAtFixedRate(task, 0, 1000);
+        }
+        
+    }
+}
+
+--- FILE: C:\My stuff\Code\practice\java\SmartHomeDeviceController\Main.java ---
+import java.util.Scanner;
+
+public class Main{
+    public static void main(String[] args){
+    
+        SmartLight smartLight = new SmartLight();
+        SmartAC smartAC = new SmartAC();
+
+        Connectable[] connectables = {smartLight, smartAC};
+
+        for(Connectable connectable : connectables){
+            connectable.connectToNetwork("*home");
+        }
+
+        SmartDevice smartDevice1 = null;
+
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("Turn on Light/Ac(1/2)");
+        int choice = scanner.nextInt();
+        if(choice == 1){
+            smartDevice1 = new SmartLight();
+        }
+        else if(choice == 2){
+            smartDevice1 = new SmartAC();
+        }
+        else{
+            System.out.println("invalid input.");
+        }
+        if(smartDevice1 != null){
+            smartDevice1.turnOn();
+        }
+        scanner.close();
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\SmartHomeDeviceController\SmartAC.java ---
+class SmartAC extends SmartDevice implements Connectable{
+
+    @Override
+    void turnOn(){
+        System.out.println("SmartAC has turned on.");
+    }
+    @Override
+    public void connectToNetwork(String networkName){
+        System.out.println("ac connected to network: " + networkName);
+    }
+}
+--- FILE: C:\My stuff\Code\practice\java\SmartHomeDeviceController\SmartDevice.java ---
+abstract class SmartDevice{
+
+    abstract void turnOn();
+}
+--- FILE: C:\My stuff\Code\practice\java\SmartHomeDeviceController\SmartLight.java ---
+class SmartLight extends SmartDevice implements Connectable{
+
+    @Override
+    void turnOn(){
+        System.out.println("Smartlight has turned on.");
+    }
+    @Override
+    public void connectToNetwork(String networkName){
+        System.out.println("SmartDevice has connected to network " + networkName);
+    }
+}
+
