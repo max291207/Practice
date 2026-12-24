@@ -5,13 +5,12 @@ public class BubbleSort {
         int[] arrSorted = {11, 12, 22, 25, 64};
         bubbleSort(arr);
 
-        for(int ele : arrSorted){
+        for (int ele : arrSorted) {
             System.out.printf("%d ", ele);
         }
     }
 
     static void bubbleSort(int[] arr) {
-
 
 
         for (int i = 0; i < arr.length - 1; i++) {
